@@ -19,6 +19,7 @@
     --gold: #d9b45a;
   }
   * { box-sizing: border-box; }
+  html { background: var(--bg); }
   html, body { margin: 0; min-height: 100%; }
   body {
     min-height: 100vh;
@@ -27,11 +28,11 @@
     color: var(--ink);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
-    padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    padding: max(28px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   }
-  main { width: 100%; max-width: 420px; }
+  main { width: 100%; max-width: 420px; margin: auto 0; }
   .eyebrow {
     margin: 0 0 4px;
     text-align: center;
@@ -64,7 +65,7 @@
     font-size: 26px;
   }
   .lead { margin: 0 0 24px; color: var(--muted); font-size: 16px; line-height: 1.45; }
-  button {
+  button, .btn {
     appearance: none;
     border: 0;
     cursor: pointer;
@@ -74,10 +75,15 @@
     padding: 15px 22px;
     width: 100%;
     font-size: 17px;
+    display: block;
+    text-align: center;
+    text-decoration: none;
     -webkit-tap-highlight-color: transparent;
   }
   .primary { background: var(--red); color: #fff; box-shadow: 0 6px 16px rgba(179,38,30,.35); }
   .primary:active { background: var(--red-dark); transform: translateY(1px); }
+  .secondary { background: transparent; color: var(--red); box-shadow: inset 0 0 0 1.5px var(--red); margin-top: 10px; }
+  .secondary:active { background: rgba(179,38,30,.08); }
   .ghost { background: transparent; color: var(--muted); font-weight: 500; font-size: 15px; margin-top: 10px; padding: 10px; }
   .ghost:active { color: var(--ink); }
   .to-label { margin: 0 0 6px; color: var(--muted); font-size: 15px; }
@@ -100,7 +106,37 @@
     color: var(--muted);
   }
   .budget strong { display: block; font-size: 26px; color: var(--ink); font-family: Georgia, "Times New Roman", serif; }
+  .ideas {
+    text-align: left;
+    background: #fff;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin: 0 0 16px;
+    box-shadow: inset 0 0 0 1px rgba(217,180,90,.45);
+  }
+  .ideas-title { margin: 0 0 8px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .ideas ol { margin: 0; padding-left: 22px; font-size: 17px; line-height: 1.45; }
+  .ideas li { margin: 2px 0; padding-left: 2px; word-break: break-word; }
+  .ideas-empty { margin: 0; font-size: 15px; color: var(--muted); line-height: 1.4; }
   .note { margin: 6px 0 0; font-size: 13.5px; color: var(--muted); line-height: 1.45; }
+  .wish { margin-top: 14px; padding: 24px 22px 22px; animation-delay: .1s; }
+  .wish-title { margin: 0 0 6px; font-family: Georgia, "Times New Roman", serif; font-size: 21px; }
+  .wish-lead { margin: 0 0 14px; color: var(--muted); font-size: 14.5px; line-height: 1.45; }
+  input[type="text"] {
+    display: block;
+    width: 100%;
+    margin: 0 0 8px;
+    padding: 13px 14px;
+    font: inherit;
+    font-size: 16px; /* 16px evita lo zoom automatico su iPhone */
+    color: var(--ink);
+    background: #fff;
+    border: 1.5px solid rgba(217,180,90,.6);
+    border-radius: 12px;
+    outline: none;
+  }
+  input[type="text"]:focus { border-color: var(--red); }
+  .wish .primary { margin-top: 6px; }
   .foot { margin: 18px 4px 0; text-align: center; color: rgba(255,255,255,.55); font-size: 12.5px; line-height: 1.45; }
   [hidden] { display: none !important; }
   @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
@@ -129,8 +165,24 @@
     <p class="to-label">Il tuo regalo è per</p>
     <p class="to-name" id="target"></p>
     <div class="budget">Budget massimo<strong id="budget"></strong></div>
+    <div class="ideas">
+      <p class="ideas-title">Idee regalo di <span id="ideas-who"></span></p>
+      <ol id="ideas-list"></ol>
+      <p class="ideas-empty" id="ideas-empty" hidden>Non ha ancora indicato idee. Riapri questo link più avanti.</p>
+    </div>
     <p class="note">Tieni il segreto fino a Natale: nessuno deve sapere chi hai pescato.</p>
     <button class="ghost" id="hide" type="button">Nascondi</button>
+  </section>
+
+  <section class="card wish" id="wish" hidden>
+    <p class="wish-title">Le mie idee regalo</p>
+    <p class="wish-lead" id="wish-lead"></p>
+    <input type="text" id="w1" maxlength="80" placeholder="Idea 1" autocomplete="off" autocapitalize="sentences" enterkeyhint="next">
+    <input type="text" id="w2" maxlength="80" placeholder="Idea 2 (facoltativa)" autocomplete="off" autocapitalize="sentences" enterkeyhint="next">
+    <input type="text" id="w3" maxlength="80" placeholder="Idea 3 (facoltativa)" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
+    <a class="btn primary" id="wa" href="#" target="_blank" rel="noopener noreferrer">Invia su WhatsApp</a>
+    <button class="secondary" id="copy" type="button">Copia il testo</button>
+    <p class="note" id="wish-status" role="status" aria-live="polite"></p>
   </section>
 
   <section class="card" id="view-error" hidden>
@@ -147,24 +199,29 @@
   "use strict";
 
   var BUDGET = 100;
+  var ORGANIZER = "Giuseppe";
   var BLOBS = {
-  "5623b054": "-N2tCeE_v_bfsnFaNTIzg46bX_9JwcXNW5EHoxrF0ZIIKoyah7dcQUOTs4ciPS5N_B73bJ7A_1-Cfs1_Jmw6MbPUW2q-zuB-jawzaQmdEjt4jnbkN-dmk2msWLVbdAEHGQdA37lPKCptf0BHAXR9juaLr1JYKbf6QWYj7Q4U_m7Kb-oNgmDidPu1qDR6grm0n_0khYvlQHzUMvBD967be0J0W15uRL6p4RPgx-RTCbPHnuIfkMlFmtQF8cE",
-  "5c11af15": "zR1DftlNnThoER62iGFBBFsVICU15_0Kdit-5CrPpdwsIXScNkNEpoAMeI3yBy25el-SxAs-99cwcEh4PZnMt55joPBbxt5dAwUkNcFJlCXwgtnrE9IIfAHaKdZsEIdEiJbfWYoQZxp6TrSoCBkDI6L6fQ5aUq6HyGlFToDiwddIlGbVOY7Wnnrk4lmAZl8y3GhnMp-dBVM26FXBi6itLaJiRCQfNbLY8niRCA0BnaKLxIPVsHRIlGNJQDQ",
-  "936b99b7": "vxcULuFLNvGT7zb_8uVU6JLVWEOLLJo6TM-sP4yeJQdXqoKJGxUXaQHAZ1n93csbC67qYhtEhoC6GR7lf7sRyvKZuHwUEERVL4AQpTdHQs8fMKjTXc3ZoUznbDr_lG5bmtnadHSTyYXsuiE1fINF7vSRmKnHf4GB8i_sH4uaWVu__DG7cT1RZbKvoWxYM8zFauGbuTfirsqF2z9YJrazWIxGzbzX3_eu746q6BGrojhZLrNoGAjxDu9t_VQ",
-  "8e285cf7": "ICiQeIEO9d9XSW7_-r-Qu1lnEnGgWr07bRR-xZ0ua-hn1QBqJDStQQX8RwfH7e4lj6COVblnE2awyCAfDqVsXvYEC2ijZ9WuhnyMSD83kJS4sXCgyWzPskrlwk4PJ9agxKXmnmdRb8aBIQ_gsCF6YdbyDd9xNTIpaZfjpFv5oAYjthnIuqqfHEoAXedVxPNV3JCWRU8CuDjZnFadjy5TuWQhNLa4WmMzD0sJud9FWRXC5u-cO21FeBkq1C0",
-  "45a44946": "5Bthm6zOtomN4NvFBT47WUL1kwcf2PkrccK1Vz-Fxj2W9iYLQMN7j8FOZR2-lY7LA3PrlMwWMk1u9oqV_gHv2Wiu0eZKjesDdQt3IBzNJZbcLB3m4OPeKm6JvvUNdrTfk-N41cWdhPus51KZ0sHbX3f7ru10yDdPKkOog7pcW2Is8EVNTQ_uveFXQ7GONSvAUem54Sy63R2anKEeyrvy0Dh4vnqDY0-QIlVomDCFCPtdpYGfnfY-LfwDXUM",
-  "23268f9b": "c50uovn9z8zacnKQiEtb_441-mneh2vMbsRMBFr7428oSJ98jYD7rq2il5QBVAbdbg61Vkuf8UsOT1IYv04VAZHrA_MS3x3wcACnYAH155aUDLTkmCcxnGIepOhctkcYYgwMOnVL_Rs3rxGA4SHBVIQ4jctGpaKx2CrB1dbIPAJB07V73Jq92FIHRZahZWq_fhHbukYfTL4hjwkMUzmrkSN8-bZehmhmz0gPqz-BTvpT75UR__Em1-3HoQc"
+  "5623b054": "I9yxjfGSF9SHecDJjwcxMS5f-QUfxM6J0zPjr4YW0V-zttlrnHY8KV6FwnlQ1pub2oQEkMekvjjZxYbI_BKUg1CFAa4aMxp7WbddGna9vZwgyUVnRZfBPVocgBavxts0UqMcHol_1ukPcs6tnJwueELVMwknfFkeFDlfBUzZrE_wuo7gtYNsFJmfJQxMAFh5kJ80DtDX55e1lGIRUs8V-Z0z7QXtbXZAZEh6iOs4nxoXaiIfwgsQ6ZLK0h4roL0pKATliDk6BaruntljdECY8sJJnRXLhAotbxTeuTrD-W5tuFBM6miWBamH1U8bpJ3dJkvcZXXQ6PH62O4OaTGxDotOUYHmBRpgbg-DsvwJFB2Aeu1IO44_HdJU7RBIL1nzMS3RAjOXNRZ0GfJU87eRFfjyIEM5Xy1LI_cru6mhlTmF0BYpfpTNXGt82F-CO5QQx4YgANAWrOkDZQQZx-iFC6yKbTHhSJog4rmyCIKpeZ1WlZ7QzkQQ07KPY1U4BUe9TS1Cta258sprzgdQLNqvr_EV8bsg_ZQ-cG7aVBogBc5F5HgoPodnplPx8h_OUjkobhc9Xci8hoRmDmmwqLHcOYKc_wcqePPtx_VNzyUS4a4z_mav_K8ypnKJvE1HPnGQP4ZPEoVK5Cljmir96VgNs_zfc53xz0k62uYq5HMQ5B4DUR8NlsdvE6byLfUBXIAyXBEUSJL4HMfalzX2WzeaLbJzn_Ol9zIniPiPc3mCRQpPV_5gbd5390Lh9JdJ5fiZRgnHJ9QfhkqNjqmTD7qHE1RHuH39jEaqkNjaw00C27q7WaeTGsv2Qf5s8-bZVAynqbeZJ3SBT-2PJNcdofFMFRLCmNPwPOb4UNO7ITHZCyBeZvLqJWZj1KVyIBkLX9SLT09eh89g3X9yog9hi_teiWh6olj6nS647SstXUKfT2HZllPgKHh5jhwfe59dYH4jgvG7Owmvso64eghAcBass7tHkeIQBGNWHahblz6IrArsOSgYkLEKI-sc2vfSIl1sIK1cgREiruCrzci6l_NirqzYypqYNkpM3xygBYja-RaWaLpKVVPtvCinvM5s5sp54xFbcZhDpiu0BceWP06lNgUx_gjoKvU2kYx4J2zXAKkHOb95IXjWOziNKyEpXGCjnqlRcg56HZ448_03QOUKzRX0kjzTAkDc354WyRf5vLodA_5PPe-eSCyWYo1DH8gZDOvN_ex_erk1DG36EoEJSN3iN5DYkeDIsYF56PBrPXZ3eIvSSrTe5Q4OiCdM6FJpXmv60cIz93mJEZrE4GOkO1L8p5X9HtLf95T22LfVhBHJDRePmGlXqWzrrUTesqGb5i_Y1xARjYgMRRCksdCrBzexezDXwHhyJtiKOnksgXus8Wc4RpZLAOUUUA0",
+  "5c11af15": "J4iGy5inKhMH5eukdLGidEtnnuK_SzNnxajyWae-jNmbdS3REdhjy1pp-wN8Cwd4cUKfsE2mpC-3XTfQ-7-jvorYUBR41k25VlcpQFJUv8DxsX-3sFj9qHwiUncK-v1_tzKIic3X5_rtCCzbuzaTUuyHy4-xiuCk1XKGC2ljykYYGHGIzKbhsltrRl_4hAB_O2Bew7W9UALEYcEnyBeIDijaowgKoVzUdo6wCt4ZQehBI6F_w1gCn6in1jIv7pGDiy4n2lygA2XoIXKp1Pl5Lwb0FqSbLdvI_jqYRmWhug6TIQm4W9e5VxLPpe6Q-9ST_gJthP-ADeC5WGeRUXpAxP3s8JVNZX9Hc6lTOfLqKlq7N6CXmn-ObqhXmIUbJmPZX7F2ui9A0bgO-6X_PlbzeEgfAQt4-oq6x1cWrwIEvfKqGQFAIGxPrz4wUrmSO7EcPZVpb3mu3a6CS9GctdzUq5FdNQ8Q--tiqhppGUDiUwO38P9Byedbq8kWtI48_aN2vP1dWd6Lgm7EK-8u2GgqhIiz796tLEI2rQwLJ_tS9rGICGylu31PvhmIX9Ei2QDAHFdhqaPVAny6xAqQ3BjmqyvWI3ogjBBqvc-Ig1qvltpkiyKYYnmtPbHawjb_dYTEQqx8g2DLK6FEokidFg7sQU_RR6ghqrIoiJC_JES6fxoLAIYYyz1ltB82Z5y0mAKRrtUgr_jq6KTzXOYcjXhnYXxvx4WPGZT0xz1DxmXxLI0JVyBEyHTynTYQaOp3bIwfMSg-4RC58kwl3o7dvAbAwasemDAXLrxw6kCis8mSSBm7bKSE1ZWXwfTH8xOZkSvHTGEEeFI467cRLJ9XD8Bllek5THkrE8tHzb5Za2-tKQ2rMJd-1QmwOWL92rSTU49wdoVL3W-qmiAzzHi1wXv_FkivybR5H5p-tswbrDVOzqIZ5cPbVdqlPUXiCsVt-9X_hvWC1PQwjZUuhUT0h-GQxQjvHtUyePLI42YjFn8j0MJsw8TC0-yme3w1EdJvnACI63CBFDbJFGhtgHQRDrdXvkhb0UXzGgAr_hy0hV_NZjxog4FVDg62YU7NqZPqvWSQrJPfcAMCOmzw4vbM3Pq5z2K8ZYNqxmdszFyJVvN9bgGBjQIhGM3sZBx1lsltFrZOv_boklEcJYovspxLrdobqEu9x_RXHgNviELOCuGjY1fXA5aHddb3qfb1iCVwY9fv5Nstc2dHUR3JlClZhdkj3FpUlNFxNpO3UmI-L_rIc4XhGyP-wlIdPs8DdEbtaQYirq0v1U5fcIXbVuLOPqTygglkDxuhg_MnGm5fWeGtKWE03GA_thgfnP-oJY5wQeQp_Ib7J9WmKeqXQbxttAO9XvRVLwSlXP2w1tchtPK7YjvEU7g6bKLSZ5LwsXg",
+  "936b99b7": "W8pMCA3t7lYGqMydIpNict8hchLgHp6AaR9uk_ZE4ps97DmCwewjWj77O6WtkwC-_FK3tFkhyYn4ZDq-OXJxj3rRBeLM-vzbWyraQoEscm9d3iHCikjQJNh8G6lHhQsKwm4olumHjIMSaPJOcKOxcIX9TJWNBvUnSkKnrrkkDlW5PT_tYOAkqXAUmfXs_NtdqOtz09ilK7v8vvGw0PD6bm4LGsiPudNasXpr5oI4LzL-1HhcUYw6GB4Ii-l4d3UD6yjawduKQVl-pMmr_bkxoIwNLMorax8Pg0QLq40d1urgA-cMhWQlD2BPzxpJ02cygt3PnQRCoVVuBtw9Q-i8gt55VpFXhRVsvlC7k-Qb96zV-3AtThIByhJEV4WM_NGccGP6tuB2fiwLb2y63w7z17oPS5uOHOjdfzIHBQzizMaNbdD1ZR-ZVnq2bdOfwZi81PAkRzmNk1HdA6G82zDIlUHM0PmB9YgFzUo-o3s6s4mqeBCYORBtSL6zGFP786nyRV-k4hfAxUxoEA-UpZakHi_30z6_ehYNqGEu6Uu7I5H0lCs6EDLQrBDktUn1VqR-7GqsLCNmSj91-EqoZIZV7udMJ4UH_AZClM5Jt0yBzxCV1erhmuk31E5T5XOpW1E1y1Noo6mpRLlF73xTApqWC6aHXNEF17eaxVRU2LnupNASlLCpYKzYKq7zRtlBm16bbafmVx_4RLFTptCvX2soBdY_7fxlkF6UrLRt10c16yWw273BK-WlepeAvUV3DSG59OvtV37ZahS2m432IU9Qoq4kOGHH9XoTR2jLuiNxKZ2HHsky0BsJbblF6lDKU0Z8sWZ0zFC54YBf78xSZ63yFCfY1lXcMS6eocsNfABI6pXiWSB9ruDVHbfgvAgoaLbXGpk6M-Jbk-W_wW2W6WdBBAHvLvU7DK_e582awPQJMRisIeAWv-rRmtjlDaXQhB33odgbmHdgB1EORtwX-DyiUWaYKUx7l1FkiU7Qd2EY8y3XkEZqh_Nqq6MS0AYuyM7C1E0sRHMKu6xPRzZCGO9pLfkoQC02ux8K5YxMnqeWhy5IhHna4Dpmoev0LdhPbU72d-jr3utvbJ6jJUFPi4yPp7mk3diT7AaBGWRGxEDu_jpyJCsoRteUXs3rS8TedEiNDSgUAR3_G1AlfIlbc-ZznRoEH8L_xquLn8YvU8HScYVkkuO7E_MpItzY49jM_ZLV8gMUkUCeo7jycYvyccbRTbyP8EyTPb0-aykoMzMWzakUJreh0qVYY2ag2OjRk2dVFtcnzeEFOO6veoX1YKM1RdjKYXBKAXv1LNbMPy1GShaP9XgqsOSVxK_Bm0ukztrAZ3_yxo7Gby8GorB4KLYRVGPnNeLjoRzcirUVsaffD7vGxHYF-w4c4JNp0-M",
+  "8e285cf7": "zksbtUI-PYAxVZYj_WCg0GrRn5JdOIH4ChiprSujjQtrTJGtCWK7O1nmEQ3QPvDnP-ZYdg1aBrtp9BnQrxmea1h7zu-2ONVG-hfoA4xhWv7e-siVoyPzmRkWEWjUhRqhz6mUl8VvQEHFvRsxN2rc-RyUolSW6tnVWD8yCVO_r4KXvHL8KhhzcZoiCfynjLWBXEz6UGW3KRMNpNV5iDq1Dprfkj2KY8IdG8MBX8QTfD6tFA4Lpr5S4wl62-2cRUjGdqdHxQydEesAQmBgzMIjJa3sEle2E5x8oRORT28nQA5eKELGAhPS_bmXQNkx3a9KjPPm5i7LtZcZs0wosO9trj1UiyYE2cnA_OuVQjhyKmKEfSSjNArp8srXs07PVZni-hGfvsmLMFXwZRuZQ7C6GJp2UUszOMwWjZtBToIzXlHeYLVGvgqeQfsgJEdUOapEcPZGAgOSmei8J1vT7kMpDwtNzw_2vWk4LGiY8lP7dyPWWNZ6gsWZ3qPAj6jIU7W75Y_5USCdUmYFq7N8RoaDLiWBahXTaAeDzZQhboq_LodY5T27_o3osoPhHMt8oGl7-nwSM7P7g2Opl7Zb4aAgXfQd9GZzF1oEkyAy6cp0xjOIg0zV4vl5iZzUXzbWW0E8FlnVZX7M1Y-ttatK0_l8eBsc8AQ9Gg0rQ9DOQ6rUBuj1foSX-iGeb7v7jCrtQFrhK44deI4CxUkEvu2y-KCD26a8V3sWn9LtVte2Lf32o6HCDjwYFzVtBkoWWmQB1QT6cotvtzWorrY051KvBXl_IIAC-Z3hkxO70tkxrHgpYLipjeebzlkjV0-bJGC4h-gt3mHeQNWJBz-LVMlnIriVsJTf8NrboUDpafoYqGK6mmcvRG5VSH5E3gDoBpvU5cdfR4gKInutUZ77tz8qK2WKN3-SBzaQPT_K2-aNrBnHTNbqrmxrLbaCnv1Iq2M4rTbaQSOSLpnspYn0JkV8Bo2FsoSJuzooUXz7lmwWvBdiJdXNwkphuCGmtOIqocDAajluC-Tuyybjoi_zYc7ngzu5TIhuc06zIA2jkDPO3RZlORY1Pz1Rzsy97jyO7S7ZpR6jEsBfAzrUy_Z1nMgefweFbLHNOOyrY7TInzwNblx8e32SWUGEazDEOx9dWC9ewCy3Wsw7tDs3_l4ubXHyWdQPlT-Abfs20uEDBm5nbEpoY8V76x3g2pt9BSLMoFcLeAUAORPr-jKkXoyiPB7dw-Qgt2WZb48RfdbegQahl6bUuDiYnj5_k3NT1E0rtn5kteUoyXdKs__JG40E77E9tyIQmiP1rn3ytJHVCkCD3Tp8MUDQXxviFG1R7Jw-KHy_pn0msxpzeLOKj8oUuGa2BZoJ5ZqaDHVvUlDJPoLlyYm--WLMIncjar3UlUXyIMo",
+  "45a44946": "Qg_KPrYjnB7XlvSYFnaWpijZdDEyQMeme-7JqpkZP34kbixU6aBGl3v6hp0TJSWnnO02f4kpk0oX2tLLNtrpSUd5lZNUkNi3z6V949wJSv1aaRIts72MTDCwf1E_TBQC26uKBFOgYqmb_Yc8zCtMiXTpcTHvDvP9RMzYczmh7pSWvNLE-u8hywigUr8mqREXtcEyNNywW82uTdRJ5n6z1WJ9NfPKzu5KqQST2INBeM26mHw4VK62qetHn1G-dZYqQ4nb8j5K4WzNq8jMEURsDZa3IXBJ8-tHMzE_BbH2S5n6HznuEPRqGYGgQAZM6geNgXXKJ5-3CJuYyrgKgjtcQaUt_iURD9-IZOokMXUfQTSutk7TOc2iAtb4ihtMOQILPtgjpn8cMrhGan-tkEp-TVndBUgscnRTa5COLvcFQtg132UDZ3OTCaJH4al8jSRMnFkp1_-1xvOY7Punrq0k34Zxj5yP2h4NJF4AUmzX__sdCN6tRP3JiFBq5JwwN2ja9b9xt35Iqax8BiXYgwrhDpBcYMRr-tv31mlpTqLuMVW49cQPA908NGgpG_TX78UxV7xMIJyJ9WZQcDPRqv-g0Y8gNM-vBieyKgxZeLI-W6jelHxTusRvyJLmjaospc5IysRLz9TAaNK_748FvhIPjP-rkFBAMxDG9tCXCVNKw9Wo3lXSNx2ByKYa1r9ZLsvELdkwZ9fsV5DtqTce7ewBS3YY2YKL9NjysGilzQ49q-CyCNbQFdxpuTGpdfznKn2M2MvyyMRdCsxVHtoMszG0iFIYlMKaqRQ6fTRwGkf5syvFRPDoXIhEYVUXKdQiWpSznEk2hhqs89Obt0x31dxpcN4uBNNph01TjUFv7iR5nYrC6vLE5q1enCVkeHi6_LYmCJYd9THSRkrdRBx2ObYHM_GCHPP_dGploAz31pUxD313Y5kTy9CnVWjVWi4A6KzvNFAmdxZbmDf3GgLnLCxJiMmoBHBFppwY87PrhT4X7EImywLDbisUcL0WWb_B3uTgJMBEelY8kdxQlI6qJI9b-bVKd589UMMK2VHxZz8tucr8Jq_rnyzkgIoRd6nLIPt3JPu-BZEeCdYDOZ43WtgTXgLTSCo-F1vqkeQBfYKYtcWXVTbXZYdwwaCBCXBYXWB1SzfkbuTnhMsKxFqKt-Au6RSgM9XHnl8dyNwzprAMRSodhmF48YHEWO0A0rPZYsWJ94R5XdA_bb3fEv5860-T1cUT_IRw72UngoQbr5KEx1P5vPAY1akt6QCfML6c09FHaxin6lw_EHM213fHlo9_zfjUmWw7c4hTicREA_uhldCLUKpJse0YM-EQjC_RieaCpzn8_HUeK0d3jpI2Cju5qUkCXqwS6AN3SocUTQwigsWBG1ngczm9DzorSEk",
+  "23268f9b": "6P2ofpp7qzv3pmSib4EDWep-bP57yG9MWbTqdZ2H7pspUUnyQwk_G0aqaX4PPTYUzE2NrDkZSZqHMyaMdBGADNJsCa6RXmuANraNLepIalc-xstST0K5wE9pFTlhvX-K4r18_UdwyromCUYohX-0iGSgbJ6ppKEBVDcLDskzEuu_cIQqx41thqlnASmol6qOEPslNAe7bmIf8iPylHZoe-h3swWstBHTH6s5fe2y37EzgWF0ClCGZJstY06vBmwY6G7Cn0MZ5YZ7gkKE_os4ePJ1Gc9jJQpU7C0aGAmjRCqARxuiVdYyBoO1pxDk3Qc7pVE0EtAvR9C7qMdRVc5o4mwnkg78sRGSINyujUMjZAH3KqiRlwcZ8vS_tNUg6m04yCWhHetCDwZUSFU-JcKGDZHhs1seZkEwtj7p-aQMNwaoCZta-dX7k8owTGJtLQuTRCPWfc6T8rVvwh99otC3WWrNA9MjOvE9LapzuMGZqWm1wiJV-knlEBTnly_L8GND4OA-H7U9x-AfPoyTfvKUqym18m9kyfR2uLAMw3NAyQ7YHlOhr6yw7t5mLlMEVVu7gJDBQ4zlaqvK2_f9NJLg_gKDxw9bF4235kuXBLmTp086vH3xAPI64kDMjQFKPYlzjcBR9Go5JBZSV_sUr10xTLp_OepjnC8hJDAcziBur_BeTLM9Ptvb6AoSfFuHImqknCL0GVEm9suVaQBPbKXmSpxrJ6Z3zJwWKw9NLFOQt8fSHNCC46wpKMcGPy0Qo81hhTYKwePU46tquXhFpChnT8ti5LeAx7zNyNDYRe6cfGGKrEgcXOPLVJaqcCjYu07Qc3NGS1D83TNe_wIAqEK8LLDnfMO5IN_vFaE-AgxGQ0j6Cd8PIvofdzaL48GDMZhWpF7JpXqM2DJS7pviIZ3e_3j1mLqm0D1MkN-eJcy5LliSJrknnrniXr3e3t8-N1_CKA_CqwbeobpCUEJdy7i6Fl1ghIj52B4qT7ODuc-kWI8kXUOgevB96szKdE7Wqg1UF3f9y4ceXC9TOcHX7JjJbhI4n9T2gz4oQzXwPaWIJZsYxYtQupz8Dgvt9vmm_jbo3l1v-7wb8LcDbl8_pKrAoCaqpa94mcbv5Da7trWIbLCwqBkqalkRf8t0ULjbOZtyJtZGVbtmodph_1QmgatmIQpRPtIYSBPbB-y4plyBoQDNHfYTKgCmnHj9wAgPlsteVwVhoKjK5POEjYMwxmDVFPxp5I6Qdd1TcbYnrUvumqkfPfh5kwSWWVAJ54V0yV-_8HrX-1kA_y9qntUdPCaX2ebjGdFiyOIVnUkA8YLi4epxdh4mgFylpcSY2edzPLVJzq01d65VgBevTar9lDLLIlcnqILppRuRGSvJJ7cgyWdW1f5JRmgamKtI36k"
 };
 
   var $ = function (id) { return document.getElementById(id); };
   var views = ["loading", "intro", "result", "error"];
+  var inputs = ["w1", "w2", "w3"];
+
   function show(name) {
     views.forEach(function (v) { $("view-" + v).hidden = (v !== name); });
+    $("wish").hidden = !(name === "intro" || name === "result");
   }
   function fail(msg) {
     if (msg) $("error-text").textContent = msg;
     show("error");
   }
+  function status(msg) { $("wish-status").textContent = msg || ""; }
 
   function b64u(s) {
     s = s.replace(/-/g, "+").replace(/_/g, "/");
@@ -175,9 +232,37 @@
   }
 
   var current = null;
+  var storeKey = null;
+
+  function collect() {
+    return inputs.map(function (id) { return $(id).value.trim(); }).filter(Boolean);
+  }
+  function messageText() {
+    var ideas = collect();
+    if (!ideas.length || !current) return "";
+    return "Le mie idee regalo per il Secret Santa 🎁 (" + current.da + ")\n" +
+      ideas.map(function (t, i) { return (i + 1) + ") " + t; }).join("\n");
+  }
+  function refreshWhatsApp() {
+    $("wa").href = "https://wa.me/?text=" + encodeURIComponent(messageText());
+  }
+  function saveDraft() {
+    if (!storeKey) return;
+    try { localStorage.setItem(storeKey, JSON.stringify(inputs.map(function (id) { return $(id).value; }))); } catch (e) {}
+  }
+  function restoreDraft() {
+    inputs.forEach(function (id) { $(id).value = ""; });
+    if (!storeKey) return;
+    try {
+      var saved = JSON.parse(localStorage.getItem(storeKey) || "[]");
+      inputs.forEach(function (id, i) { if (typeof saved[i] === "string") $(id).value = saved[i].slice(0, 80); });
+    } catch (e) {}
+  }
 
   async function load() {
     current = null;
+    storeKey = null;
+    status("");
     show("loading");
     var parts = location.hash.replace(/^#/, "").split(".");
     var id = parts[0], key = parts[1];
@@ -192,23 +277,83 @@
       var data = JSON.parse(new TextDecoder().decode(buf));
       if (!data || !data.da || !data.a) return fail();
       current = data;
+      storeKey = "secret-santa-idee-" + id;
       $("who").textContent = data.da;
+      if (data.da === ORGANIZER) {
+        $("wa").hidden = true;
+        $("wish-lead").textContent = "Scrivi fino a 3 idee e copia il testo: le aggiungi tu insieme alle altre.";
+      } else {
+        $("wa").hidden = false;
+        $("wish-lead").textContent = "Scrivi fino a 3 idee per chi ti ha pescato, poi mandale a " + ORGANIZER +
+          " su WhatsApp: le aggiunge alla pagina di chi ha pescato te.";
+      }
+      restoreDraft();
+      refreshWhatsApp();
       show("intro");
     } catch (e) {
       fail();
     }
   }
 
+  function renderIdeas() {
+    var list = $("ideas-list");
+    while (list.firstChild) list.removeChild(list.firstChild);
+    var ideas = Array.isArray(current.idee) ? current.idee : [];
+    ideas = ideas.filter(function (t) { return typeof t === "string" && t; }).slice(0, 3);
+    ideas.forEach(function (t) {
+      var li = document.createElement("li");
+      li.textContent = t;
+      list.appendChild(li);
+    });
+    $("ideas-who").textContent = current.a;
+    $("ideas-list").hidden = ideas.length === 0;
+    $("ideas-empty").hidden = ideas.length > 0;
+  }
+
   $("reveal").addEventListener("click", function () {
     if (!current) return;
     $("target").textContent = current.a;
     $("budget").textContent = BUDGET + " €";
+    renderIdeas();
     show("result");
   });
   $("hide").addEventListener("click", function () {
     $("target").textContent = "";
+    $("ideas-who").textContent = "";
+    var list = $("ideas-list");
+    while (list.firstChild) list.removeChild(list.firstChild);
     show("intro");
   });
+
+  inputs.forEach(function (id) {
+    $(id).addEventListener("input", function () { saveDraft(); refreshWhatsApp(); status(""); });
+  });
+  $("wa").addEventListener("click", function (ev) {
+    if (!messageText()) { ev.preventDefault(); status("Scrivi almeno un'idea."); return; }
+    refreshWhatsApp();
+    status("Si apre WhatsApp: scegli " + ORGANIZER + " e invia.");
+  });
+  $("copy").addEventListener("click", async function () {
+    var text = messageText();
+    if (!text) return status("Scrivi almeno un'idea.");
+    try {
+      await navigator.clipboard.writeText(text);
+      status("Testo copiato.");
+    } catch (e) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var done = false;
+      try { done = document.execCommand("copy"); } catch (e2) {}
+      document.body.removeChild(ta);
+      status(done ? "Testo copiato." : "Non riesco a copiare: usa il pulsante WhatsApp.");
+    }
+  });
+
   window.addEventListener("hashchange", load);
   load();
 })();
